@@ -82,13 +82,13 @@ const arts = [
 ];
 const colors = ['#4b32f0', '#ffffff', '#ff9ecb', '#b9adff', '#ffd84f'];
 const cover = (p, i) => p.image
-  ? (p.phone ? `<img class="ph" src="${esc(p.image)}" alt="لقطة من ${esc(p.title)}" loading="lazy" decoding="async">` : `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`)
+  ? (p.phone ? `<img class="ph" src="${esc(p.image)}" alt="لقطة من ${esc(p.title)}" loading="lazy" decoding="async">` : `<img src="${esc(p.image)}" alt="${esc(p.alt || p.title)}" loading="lazy" decoding="async">`)
   : arts[i % 2];
 $('#grid').innerHTML = S.projects.map((p, i) => {
   const big = i === 0 || p.big, k = S.projects.slice(0, i).filter((q, n) => n && !q.big).length;
   const cov = big && p.phone ? `<div class="duo">${cover(p, i)}<img class="ph" src="${esc(p.image2 || p.image)}" alt="" loading="lazy" decoding="async"></div>` : cover(p, i);
-  return `<article class="pj rv ${big ? 'big' : ''} ${big && i ? 'alt' : ''}" style="--cv:${colors[i % 5]};--dl:${big ? 0 : k * .1}s">${big ? '' : `<div class="cover">${cov}</div>`}
-  <div class="txt"><small>${esc(p.kind)}${p.sample ? '<span class="tag">نموذج</span>' : ''}</small><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
+  return `<article class="pj rv ${big ? 'big' : ''} ${big && i ? 'alt' : ''} ${big && !p.phone && !p.embed ? 'photo' : ''}" style="--cv:${colors[i % 5]};--dl:${big ? 0 : k * .1}s">${big ? '' : `<div class="cover">${cov}</div>`}
+  <div class="txt"><small>${esc(p.kind)}${p.sample ? '<span class="tag">نموذج</span>' : ''}</small><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>${p.stat ? `<div class="stat"><b>${esc(p.stat[0])}</b> ${esc(p.stat[1])}</div>` : ''}
   <button class="more open" data-i="${i}" aria-haspopup="dialog">التفاصيل<span class="vh"> عن ${esc(p.title)}</span>${ico('left')}</button>${p.embed ? `<button class="btn b-ink try" data-e="${i}">جرّبه الآن</button>` : ''}</div>${big ? `<div class="cover">${cov}</div>` : ''}</article>`;
 }).join('');
 const dlg = $('#pj'), app = $('#app');
@@ -103,9 +103,9 @@ $('#grid').onclick = e => {
   const t = e.target.closest('.try'); if (t) return play(S.projects[t.dataset.e]);
   const b = e.target.closest('.open'); if (!b) return;
   const i = +b.dataset.i, p = S.projects[i];
-  dlg.innerHTML = `<div class="sheet"><button class="round shut" data-shut aria-label="إغلاق">${ico('x-i')}</button><div class="cover" style="background:${colors[i % 5]}">${cover(p, i)}</div>
+  dlg.innerHTML = `<div class="sheet ${p.image2 && !p.phone ? 'two' : ''}"><button class="round shut" data-shut aria-label="إغلاق">${ico('x-i')}</button><div class="cover" style="background:${colors[i % 5]}">${cover(p, i)}${p.image2 && !p.phone ? `<img src="${esc(p.image2)}" alt="${esc(p.alt2 || '')}" decoding="async">` : ''}</div>
   <div class="body"><p>${esc(p.kind)}</p><h3 id="pjt">${esc(p.title)}</h3>${p.details.map(t => `<p>${esc(t)}</p>`).join('')}<ul>${p.points.map(t => `<li>${ico('check')}${esc(t)}</li>`).join('')}</ul>
-  ${p.embed ? `<button class="btn b-ink" data-try="${i}">جرّبه الآن</button>` : p.url ? `<a class="btn b-ink" href="${esc(p.url)}" target="_blank" rel="noopener">افتح المشروع ${ico('upleft')}</a>` : `<span class="tag" style="align-self:start;margin-top:auto">يُضاف رابط المشروع هنا</span>`}</div></div>`;
+  ${p.embed ? `<button class="btn b-ink" data-try="${i}">جرّبه الآن</button>` : p.url ? `<a class="btn b-ink" href="${esc(p.url)}" target="_blank" rel="noopener">افتح المشروع ${ico('upleft')}</a>` : p.sample ? `<span class="tag" style="align-self:start;margin-top:auto">يُضاف رابط المشروع هنا</span>` : ''}</div></div>`;
   dlg.showModal(); dlg.scrollTop = 0;
 };
 for (const d of [dlg, app, $('#menu')]) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shut],#mnav a')) d.close(); });
