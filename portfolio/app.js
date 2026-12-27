@@ -138,10 +138,10 @@ for (const d of [dlg, app, $('#menu')]) d.addEventListener('click', e => { if (e
 {
   const say = t => { const o = $('#toast'); o.textContent = t; o.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => o.classList.remove('on'), 2200); };
   const m = S.email;
-  $('#ways').innerHTML = (m ? `<a class="btn" href="mailto:${esc(m)}">${ico('mail')}<bdi>${esc(m)}</bdi></a><button class="btn" id="copyMail" aria-label="انسخ البريد">${ico('copy')}نسخ</button>`
+  $('#ways').innerHTML = (m ? `<a class="btn icon" href="mailto:${esc(m)}" aria-label="أرسل لي رسالة بالبريد" title="أرسل لي رسالة">${ico('mail')}</a><button class="btn" id="copyMail">${ico('copy')}نسخ البريد</button>`
     : `<span class="btn" aria-disabled="true">${ico('mail')}البريد يُضاف قريبًا</span>`)
     + S.social.filter(s => s.url).map(s => `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">${ico('s-' + s.icon, 'f')}${esc(s.name)}</a>`).join('');
-  $('#copyMail')?.addEventListener('click', () => navigator.clipboard.writeText(m).then(() => say('نُسخ البريد'), () => say('تعذّر النسخ، انسخه يدويًا')));
+  $('#copyMail')?.addEventListener('click', () => navigator.clipboard.writeText(m).then(() => say('نُسخ البريد'), () => say('تعذّر النسخ، استخدم أيقونة البريد')));
 }
 
 /* ---------- المظهر والقائمة ---------- */
