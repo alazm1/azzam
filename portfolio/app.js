@@ -74,27 +74,35 @@ const arts = [
   `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#ffd84f"/><circle cx="292" cy="112" r="150" fill="#ffe99a"/><path d="M0 300c60-120 150-150 230-96s130 40 170-10v106Z" fill="#4b32f0"/><path d="M0 300c80-60 160-70 240-30s120 20 160 0v30Z" fill="#1d1560"/><circle cx="292" cy="112" r="46" fill="#fff"/><path d="M200 214V96m0 0h64l-16 20 16 20h-64" fill="#ff9ecb" stroke="#15112f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#b9adff"/><g transform="rotate(-10 200 150)"><rect x="96" y="70" width="208" height="150" rx="22" fill="#1d1560"/><rect x="110" y="84" width="180" height="122" rx="12" fill="#faf9ff"/><rect x="190" y="102" width="82" height="12" rx="6" fill="#4b32f0"/><rect x="214" y="124" width="58" height="9" rx="4.500" fill="#cfc6ff"/><rect x="126" y="102" width="48" height="86" rx="10" fill="#ffd84f"/><rect x="190" y="150" width="36" height="38" rx="9" fill="#ff9ecb"/><rect x="236" y="150" width="36" height="38" rx="9" fill="#cfc6ff"/></g><path d="m292 196 14 58 14-22 26-4Z" fill="#fff" stroke="#15112f" stroke-width="5" stroke-linejoin="round"/></svg>`,
 ];
-const colors = ['#4b32f0', '#ff9ecb', '#ffd84f', '#b9adff'];
+const colors = ['#4b32f0', '#ffffff', '#ff9ecb', '#b9adff', '#ffd84f'];
 const cover = (p, i) => p.image
   ? (p.phone ? `<img class="ph" src="${esc(p.image)}" alt="لقطة من ${esc(p.title)}" loading="lazy" decoding="async">` : `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`)
   : arts[i % 2];
 $('#grid').innerHTML = S.projects.map((p, i) => {
-  const big = i === 0;
+  const big = i === 0 || p.big, k = S.projects.slice(0, i).filter((q, n) => n && !q.big).length;
   const cov = big && p.phone ? `<div class="duo">${cover(p, i)}<img class="ph" src="${esc(p.image2 || p.image)}" alt="" loading="lazy" decoding="async"></div>` : cover(p, i);
-  return `<article class="pj rv ${big ? 'big' : ''}" style="--cv:${colors[i % 4]};--dl:${big ? 0 : (i - 1) * .1}s">${big ? '' : `<div class="cover">${cov}</div>`}
+  return `<article class="pj rv ${big ? 'big' : ''} ${big && i ? 'alt' : ''}" style="--cv:${colors[i % 5]};--dl:${big ? 0 : k * .1}s">${big ? '' : `<div class="cover">${cov}</div>`}
   <div class="txt"><small>${esc(p.kind)}${p.sample ? '<span class="tag">نموذج</span>' : ''}</small><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
-  <button class="more open" data-i="${i}" aria-haspopup="dialog">التفاصيل<span class="vh"> عن ${esc(p.title)}</span>${ico('left')}</button></div>${big ? `<div class="cover">${cov}</div>` : ''}</article>`;
+  <button class="more open" data-i="${i}" aria-haspopup="dialog">التفاصيل<span class="vh"> عن ${esc(p.title)}</span>${ico('left')}</button>${p.embed ? `<button class="btn b-ink try" data-e="${i}">جرّبه الآن</button>` : ''}</div>${big ? `<div class="cover">${cov}</div>` : ''}</article>`;
 }).join('');
-const dlg = $('#pj');
+const dlg = $('#pj'), app = $('#app');
+const play = p => {
+  if (dlg.open) dlg.close();
+  app.innerHTML = `<div class="appbar"><b>${esc(p.title)}</b><button class="btn" data-shut>${ico('x-i')}العودة إلى الموقع</button></div><iframe src="${esc(p.embed)}" title="${esc(p.title)}"></iframe>`;
+  app.showModal(); document.documentElement.style.overflow = 'hidden';
+};
+app.addEventListener('close', () => { app.innerHTML = ''; document.documentElement.style.overflow = ''; });
+dlg.addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (t) play(S.projects[t.dataset.try]); });
 $('#grid').onclick = e => {
+  const t = e.target.closest('.try'); if (t) return play(S.projects[t.dataset.e]);
   const b = e.target.closest('.open'); if (!b) return;
   const i = +b.dataset.i, p = S.projects[i];
-  dlg.innerHTML = `<div class="sheet"><button class="round shut" data-shut aria-label="إغلاق">${ico('x-i')}</button><div class="cover" style="background:${colors[i % 4]}">${cover(p, i)}</div>
+  dlg.innerHTML = `<div class="sheet"><button class="round shut" data-shut aria-label="إغلاق">${ico('x-i')}</button><div class="cover" style="background:${colors[i % 5]}">${cover(p, i)}</div>
   <div class="body"><p>${esc(p.kind)}</p><h3 id="pjt">${esc(p.title)}</h3>${p.details.map(t => `<p>${esc(t)}</p>`).join('')}<ul>${p.points.map(t => `<li>${ico('check')}${esc(t)}</li>`).join('')}</ul>
-  ${p.url ? `<a class="btn b-ink" href="${esc(p.url)}" target="_blank" rel="noopener">افتح المشروع ${ico('upleft')}</a>` : `<span class="tag" style="align-self:start;margin-top:auto">يُضاف رابط المشروع هنا</span>`}</div></div>`;
+  ${p.embed ? `<button class="btn b-ink" data-try="${i}">جرّبه الآن</button>` : p.url ? `<a class="btn b-ink" href="${esc(p.url)}" target="_blank" rel="noopener">افتح المشروع ${ico('upleft')}</a>` : `<span class="tag" style="align-self:start;margin-top:auto">يُضاف رابط المشروع هنا</span>`}</div></div>`;
   dlg.showModal(); dlg.scrollTop = 0;
 };
-for (const d of [dlg, $('#menu')]) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shut],#mnav a')) d.close(); });
+for (const d of [dlg, app, $('#menu')]) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shut],#mnav a')) d.close(); });
 
 /* ---------- الشهادات ---------- */
 {
