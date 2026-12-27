@@ -61,8 +61,13 @@ $('#yr').textContent = new Date().getFullYear();
 }
 
 /* ---------- الصورة الشخصية ---------- */
-$('#me').innerHTML = S.photo ? `<img src="${esc(S.photo)}" alt="صورة عزام الراشدي">`
-  : `<svg class="ring" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${[90, 140, 190, 240, 290].map(r => `<circle cx="200" cy="215" r="${r}"/>`).join('')}</svg><b aria-hidden="true">ع</b><span class="tag">مكان الصورة الشخصية</span>`;
+{
+  const rings = `<svg class="ring" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${[90, 140, 190, 240, 290].map(r => `<circle cx="200" cy="215" r="${r}"/>`).join('')}</svg>`;
+  $('#me').innerHTML = rings + (S.photo ? `<img src="${esc(S.photo)}" alt="عزام الراشدي" decoding="async">` : '<b aria-hidden="true">ع</b><span class="tag">مكان الصورة الشخصية</span>');
+  const put = (el, src, alt) => { if (src) { el.hidden = false; el.innerHTML = `<img src="${esc(src)}" alt="${alt}" loading="lazy" decoding="async">`; } };
+  put($('#work'), S.photoWork, 'عزام الراشدي يقدّم دورة في القاعة وخلفه شاشة العرض');
+  put($('#face'), S.photoContact, 'عزام الراشدي');
+}
 
 /* ---------- المشاريع ---------- */
 const arts = [
