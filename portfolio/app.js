@@ -69,6 +69,12 @@ $('#yr').textContent = new Date().getFullYear();
   put($('#face'), S.photoContact, 'عزام الراشدي');
 }
 
+/* ---------- المسيرة ---------- */
+if (S.journey?.length) {
+  $('#path').hidden = false;
+  $('#path').innerHTML = S.journey.map((s, i) => `<li class="rv" style="--dl:${i * .15}s"><b>${esc(s.when)}</b><h3>${esc(s.title)}</h3><p>${esc(s.note)}</p></li>`).join('');
+}
+
 /* ---------- المشاريع ---------- */
 const arts = [
   `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#ffd84f"/><circle cx="292" cy="112" r="150" fill="#ffe99a"/><path d="M0 300c60-120 150-150 230-96s130 40 170-10v106Z" fill="#4b32f0"/><path d="M0 300c80-60 160-70 240-30s120 20 160 0v30Z" fill="#1d1560"/><circle cx="292" cy="112" r="46" fill="#fff"/><path d="M200 214V96m0 0h64l-16 20 16 20h-64" fill="#ff9ecb" stroke="#15112f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -106,7 +112,7 @@ for (const d of [dlg, app, $('#menu')]) d.addEventListener('click', e => { if (e
 
 /* ---------- الشهادات ---------- */
 {
-  const C = S.credentials, icon = { 'شهادة': 'award', 'دورة': 'cap', 'إنجاز': 'sparkles' }; let cur = 0;
+  const C = S.credentials, icon = { 'مؤهل': 'cap', 'شهادة': 'award', 'دورة': 'book', 'إنجاز': 'sparkles' }; let cur = 0;
   $('#cnote').hidden = !C.some(c => c.sample);
   $('#pick').innerHTML = C.map((c, i) => `<button data-i="${i}">${ico(icon[c.type] || 'award')}<b>${esc(c.title)}</b><small>${esc(c.type)}</small></button>`).join('');
   const petals = Array.from({ length: 12 }, (_, k) => `<circle cx="50" cy="14" r="10" transform="rotate(${k * 30} 50 50)"/>`).join('');
